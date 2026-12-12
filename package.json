@@ -1,0 +1,23 @@
+{
+  "name": "violin-study",
+  "version": "1.0.0",
+  "description": "Violin study visualizer: MIDI/MusicXML to fingering, bowing and practice tools",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "samples": "vite-node scripts/export-samples.ts",
+    "shot": "node scripts/cdp-shot.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "happy-dom": "^15.11.6",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  },
+  "private": true,
+  "type": "module"
+}

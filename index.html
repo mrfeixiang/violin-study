@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Violin Study · 小提琴学习可视化</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎻</text></svg>" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>Violin Study</h1>
+        <span class="sub">MIDI / MusicXML → 指法 · 弓法 · 练习</span>
+      </div>
+      <div class="load">
+        <label class="field">示例
+          <select id="demo"></select>
+        </label>
+        <label class="btn file">打开 MIDI / MusicXML…
+          <input id="file" type="file" accept=".mid,.midi,.xml,.musicxml" hidden />
+        </label>
+      </div>
+    </header>
+
+    <div id="title-row" class="title-row">
+      <h2 id="piece-title"></h2>
+      <div id="warnings" class="warnings"></div>
+    </div>
+
+    <main class="layout">
+      <section class="stage">
+        <div class="cam-tabs" role="tablist">
+          <button data-view="all" class="active">全部机位</button>
+          <button data-view="fb">指板特写</button>
+          <button data-view="front">正面</button>
+          <button data-view="side">侧视</button>
+        </div>
+        <div id="cams" class="cams" data-view="all">
+          <div class="cam cam-fb"><canvas id="cv-fb"></canvas></div>
+          <div class="cam cam-front"><canvas id="cv-front"></canvas></div>
+          <div class="cam cam-side"><canvas id="cv-side"></canvas></div>
+        </div>
+      </section>
+
+      <aside class="info">
+        <div class="card now">
+          <div class="now-head">
+            <span id="now-count" class="muted"></span>
+            <span id="now-measure" class="muted"></span>
+          </div>
+          <div class="now-main">
+            <div id="now-note" class="big-note">—</div>
+            <div id="now-finger" class="finger-chip">–</div>
+          </div>
+          <dl class="facts">
+            <dt>弦</dt><dd id="now-string">–</dd>
+            <dt>把位</dt><dd id="now-pos">–</dd>
+            <dt>弓</dt><dd id="now-bow">–</dd>
+          </dl>
+          <div id="now-cues" class="cues"></div>
+          <p id="now-reason" class="reason"></p>
+        </div>
+        <details class="card why" open>
+          <summary>为什么是这个指法？</summary>
+          <p class="muted small">同一个音的其它按法，按「局部代价」排序（固定前后两个音的选择，只换这一个音）。代价越低越顺手。</p>
+          <table id="alts"><thead><tr><th>按法</th><th>代价</th></tr></thead><tbody></tbody></table>
+        </details>
+      </aside>
+    </main>
+
+    <section class="transport card">
+      <div class="row">
+        <button id="b-start" title="回到开头 (Home)">⏮</button>
+        <button id="b-prev" title="上一个音 (←)">◀ 上一音</button>
+        <button id="b-play" class="primary" title="播放 / 暂停 (空格)">▶ 播放</button>
+        <button id="b-next" title="下一个音 (→)">下一音 ▶</button>
+        <div class="speed">
+          <label for="speed">速度</label>
+          <input id="speed" type="range" min="25" max="100" step="5" value="75" />
+          <output id="speed-out">75%</output>
+          <span id="bpm-out" class="muted small"></span>
+        </div>
+      </div>
+      <div class="row">
+        <label class="chk"><input id="metro" type="checkbox" checked /> 节拍器</label>
+        <label class="chk"><input id="countin" type="checkbox" checked /> 预备拍</label>
+        <label class="chk"><input id="melody" type="checkbox" checked /> 旋律声音</label>
+        <span class="sep"></span>
+        <button id="b-a" title="把当前音设为循环起点 (A 键)">设 A</button>
+        <button id="b-b" title="把当前音设为循环终点 (B 键)">设 B</button>
+        <label class="chk"><input id="loop" type="checkbox" /> A-B 循环</label>
+        <button id="b-clear" title="清除循环">清除</button>
+        <span id="loop-out" class="muted small"></span>
+      </div>
+      <div class="progress"><div id="prog-loop" class="prog-loop"></div><div id="prog-bar" class="prog-bar"></div><input id="seek" type="range" min="0" max="1000" value="0" /></div>
+    </section>
+
+    <section class="score card">
+      <div class="score-head">
+        <h3>乐谱 · 指法与弓法</h3>
+        <span class="muted small">点音符跳转；Shift+点击 设定循环区间</span>
+        <button id="b-print" class="primary">导出可打印练习谱</button>
+      </div>
+      <div id="staff" class="staff"></div>
+    </section>
+
+    <section class="settings card">
+      <h3>指法模型</h3>
+      <div class="row">
+        <label class="chk"><input type="radio" name="mode" value="first" checked /> 只用第一把位（初学）</label>
+        <label class="chk"><input type="radio" name="mode" value="shift" /> 允许换把位</label>
+        <label class="field">最高把位
+          <select id="maxpos"><option>3</option><option selected>5</option><option>7</option></select>
+        </label>
+        <label class="chk"><input id="tapes" type="checkbox" checked /> 指板显示初学贴条</label>
+        <span id="cost-out" class="muted small"></span>
+      </div>
+      <details>
+        <summary>调整代价权重（高级）</summary>
+        <div id="weights" class="weights"></div>
+        <button id="b-reset">恢复默认权重</button>
+      </details>
+    </section>
+
+    <footer class="foot muted small">
+      学习辅助工具：推导出的指法和弓法只是一个合理起点，不是演奏权威。真实教学中老师会根据乐句、音色和学生手型调整。
+      快捷键：空格 播放/暂停 · ←/→ 单音步进 · A/B 设循环点 · L 循环开关 · M 节拍器
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
